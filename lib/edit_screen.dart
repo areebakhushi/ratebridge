@@ -1,18 +1,61 @@
 import 'package:flutter/material.dart';
 
-class EditMaterialScreen extends StatelessWidget {
-  const EditMaterialScreen({super.key});
+class EditMaterialScreen extends StatefulWidget {
+  final String materialName;
+  final String category;
+  final String city;
+  final String unitPrice;
+  final String unit;
+
+  const EditMaterialScreen({
+    super.key,
+    required this.materialName,
+    required this.category,
+    required this.city,
+    required this.unitPrice,
+    required this.unit,
+  });
+
+  @override
+  State<EditMaterialScreen> createState() => _EditMaterialScreenState();
+}
+
+class _EditMaterialScreenState extends State<EditMaterialScreen> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _cityController;
+  late final TextEditingController _priceController;
+  late final TextEditingController _categoryController;
+
+  bool _isSuccessVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.materialName);
+    _cityController = TextEditingController(text: widget.city);
+    _priceController = TextEditingController(text: widget.unitPrice);
+    _categoryController = TextEditingController(text: widget.category);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _cityController.dispose();
+    _priceController.dispose();
+    _categoryController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Define the custom theme colors based on the design
-    const Color backgroundDark = Color(0xFF000000);
-    const Color primaryCyan = Color(0xFF27E7E1);
-    const Color fieldBg = Color(0xFF000000); // Inner bg same as screen
-    const Color borderColor = Colors.white24; // Width 1 grey border
+    const Color backgroundDark = Color(0xFF0D0D0D);
+    const Color primaryTeal = Color(0xFF00E5CC);
+    const Color fieldBg = Color(0xFF1A1A1A);
+    final Color borderColor = Colors.grey.shade800.withOpacity(0.5);
 
     return Scaffold(
       backgroundColor: backgroundDark,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: backgroundDark,
         elevation: 0,
@@ -22,205 +65,117 @@ class EditMaterialScreen extends StatelessWidget {
         ),
         title: const Text(
           'Edit Material',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20),
         ),
-        centerTitle: false,
+        centerTitle: true,
       ),
-      body: Stack(
+      body: Column(
         children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 150),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  
+                  _fieldLabel("Material Name"),
+                  _buildPillInput(_nameController, "Material Name", Icons.edit_note_outlined, fieldBg, borderColor, primaryTeal),
+                  
+                  _fieldLabel("Category"),
+                  _buildPillInput(_categoryController, "Category", Icons.category_outlined, fieldBg, borderColor, primaryTeal),
+                  
+                  _fieldLabel("City"),
+                  _buildPillInput(_cityController, "City", Icons.location_on_outlined, fieldBg, borderColor, primaryTeal),
+                  
+                  _fieldLabel("Price (Rs per ${widget.unit})"),
+                  _buildPillInput(_priceController, "0.00", Icons.payments_outlined, fieldBg, borderColor, primaryTeal, isNumber: true),
+                  
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ),
+          ),
+
+          // Bottom Action Area
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: backgroundDark,
+              border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05), width: 1)),
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildLabel("Material Name"),
-                _buildLockedField(
-                  value: "Crushed Limestone 20mm",
-                  fieldBg: fieldBg,
-                  borderColor: borderColor,
-                  helperText: "Material name cannot be changed in edit mode.",
-                ),
-                const SizedBox(height: 24),
-
-                _buildLabel("Category"),
-                _buildDropdownField(fieldBg, borderColor),
-                const SizedBox(height: 24),
-
-                _buildLabel("City"),
-                _buildTextField(initialValue: "London", fieldBg: fieldBg, borderColor: borderColor, primaryCyan: primaryCyan),
-                const SizedBox(height: 24),
-
-                _buildLabel("Price (\$ per Ton)"),
-                _buildPriceField(initialValue: "45.50", fieldBg: fieldBg, borderColor: borderColor, primaryCyan: primaryCyan),
-                const SizedBox(height: 24),
-
-                _buildLabel("Location Map Preview"),
-                Container(
-                  height: 180,
+                if (_isSuccessVisible)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.check_circle, color: primaryTeal, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          "CHANGES SAVED SUCCESSFULLY",
+                          style: TextStyle(color: primaryTeal, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                        ),
+                      ],
+                    ),
+                  ),
+                SizedBox(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: borderColor, width: 1),
-                    image: const DecorationImage(
-                      image: NetworkImage('https://placeholder.com/map_dark'),
-                      fit: BoxFit.cover,
-                      colorFilter: ColorFilter.mode(Colors.black54, BlendMode.darken),
+                  height: 60,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      setState(() => _isSuccessVisible = true);
+                      Future.delayed(const Duration(seconds: 2), () {
+                        if (mounted) Navigator.pop(context);
+                      });
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF01FAFD),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      "Update Material",
+                      style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-
-          // Sticky Bottom Footer
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: backgroundDark.withOpacity(0.95),
-                border: const Border(top: BorderSide(color: Colors.white10, width: 0.5)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.check_circle, color: primaryCyan, size: 16),
-                      SizedBox(width: 8),
-                      Text(
-                        "CHANGES SAVED SUCCESSFULLY",
-                        style: TextStyle(
-                          color: primaryCyan,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryCyan,
-                        foregroundColor: backgroundDark,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        elevation: 0,
-                      ),
-                      child: const Text(
-                        "Update Material",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
+  Widget _fieldLabel(String label) => Padding(
+    padding: const EdgeInsets.only(top: 20, bottom: 8, left: 4),
+    child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+  );
 
-  Widget _buildLockedField({required String value, required Color fieldBg, required Color borderColor, required String helperText}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: fieldBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: 1),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: Text(value, style: const TextStyle(color: Colors.white54, fontSize: 16))),
-              const Icon(Icons.lock, color: Colors.white24, size: 20),
-            ],
-          ),
+  Widget _buildPillInput(TextEditingController controller, String hint, IconData icon, Color fill, Color border, Color focus, {bool isNumber = false}) {
+    return TextField(
+      controller: controller,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      style: const TextStyle(color: Colors.white, fontSize: 15),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.white30),
+        prefixIcon: Icon(icon, color: Colors.grey, size: 20),
+        filled: true,
+        fillColor: fill,
+        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(32),
+          borderSide: BorderSide(color: border, width: 1),
         ),
-        const SizedBox(height: 6),
-        Text(helperText, style: const TextStyle(color: Color(0xFF9DB8B7), fontSize: 12)),
-      ],
-    );
-  }
-
-  Widget _buildTextField({required String initialValue, required Color fieldBg, required Color borderColor, required Color primaryCyan}) {
-    return TextFormField(
-      initialValue: initialValue,
-      style: const TextStyle(color: Colors.white),
-      decoration: _inputDecoration(fieldBg, borderColor, primaryCyan),
-    );
-  }
-
-  Widget _buildPriceField({required String initialValue, required Color fieldBg, required Color borderColor, required Color primaryCyan}) {
-    return TextFormField(
-      initialValue: initialValue,
-      keyboardType: TextInputType.number,
-      style: const TextStyle(color: Colors.white),
-      decoration: _inputDecoration(fieldBg, borderColor, primaryCyan).copyWith(
-        prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 16, top: 14),
-          child: Text("\$", style: TextStyle(color: Color(0xFF9DB8B7), fontSize: 18, fontWeight: FontWeight.bold)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(32),
+          borderSide: BorderSide(color: focus, width: 1),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownField(Color fieldBg, Color borderColor) {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: fieldBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
-          Text("Construction Aggregates", style: TextStyle(color: Colors.white, fontSize: 16)),
-          Icon(Icons.keyboard_arrow_down, color: Color(0xFF9DB8B7)),
-        ],
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(Color fieldBg, Color borderColor, Color primaryCyan) {
-    return InputDecoration(
-      filled: true,
-      fillColor: fieldBg,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: borderColor, width: 1),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: primaryCyan, width: 1),
       ),
     );
   }

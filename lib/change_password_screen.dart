@@ -7,13 +7,6 @@ class ChangePasswordScreen extends StatefulWidget {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _SignupScreenState extends State<ChangePasswordScreen> {
-  @override
-  Widget build(BuildContext context) {
-    return Container();
-  }
-}
-
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final TextEditingController _currentPasswordController = TextEditingController();
   final TextEditingController _newPasswordController = TextEditingController();

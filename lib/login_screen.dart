@@ -20,7 +20,7 @@ class LoginScreen extends StatelessWidget {
                 'assets/logo_ratebridge.png',
                 width: 250,
                 height: 170,
-                fit: BoxFit.contain,
+                color: Color(0xFF01FAFD),
               ),
             ),
 
@@ -51,7 +51,7 @@ class LoginScreen extends StatelessWidget {
               children: [
                 _buildLabel("Password"),
                 const Text(
-                  "Forgot Password?",
+                  "Forgot Password",
                   style: TextStyle(color: Color(0xFF20EBE8), fontWeight: FontWeight.bold),
                 ),
               ],
@@ -71,7 +71,7 @@ class LoginScreen extends StatelessWidget {
               height: 65,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF20EBE8),
+                  backgroundColor: const Color(0xFF01FAFD),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
                 ),
                 onPressed: () {

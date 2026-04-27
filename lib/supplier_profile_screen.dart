@@ -3,6 +3,8 @@ import 'dashboard_screen.dart';
 import 'my_material_screen.dart';
 import 'edit_profile_screen.dart';
 import 'change_password_screen.dart';
+import 'history_screen.dart';
+import 'faq_screen.dart';
 
 class SupplierProfileScreen extends StatelessWidget {
   const SupplierProfileScreen({super.key});
@@ -29,7 +31,7 @@ class SupplierProfileScreen extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                // Add your actual account deletion logic here
+                // Add account deletion logic here
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -49,8 +51,8 @@ class SupplierProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Theme Colors
-    const Color primaryTeal = Color(0xFF27E7E1);
     const Color backgroundDark = Color(0xFF000000);
+    const Color primaryTeal = Color(0xFF01FAFD);
     const Color textGrey = Color(0xFF64748B);
 
     return Scaffold(
@@ -67,11 +69,31 @@ class SupplierProfileScreen extends StatelessWidget {
           style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        actions: [
+          // Three dots menu
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: Colors.white),
+            color: const Color(0xFF1A1A1A),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: Colors.white24, width: 1),
+            ),
+            onSelected: (value) {
+              if (value == 'faq') {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const FAQScreen()));
+              }
+            },
+            itemBuilder: (BuildContext context) => [
+              const PopupMenuItem<String>(
+                value: 'faq',
+                child: Text('FAQs', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        ],
       ),
-      // Set resizeToAvoidBottomInset to true to handle keyboard if needed
       resizeToAvoidBottomInset: true,
       body: SingleChildScrollView(
-        // AlwaysScrollableScrollPhysics helps ensure scrolling works on all devices/emulators
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
@@ -92,7 +114,7 @@ class SupplierProfileScreen extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: primaryTeal.withValues(alpha: 0.2), width: 4),
                           image: const DecorationImage(
-                            image: NetworkImage('https://via.placeholder.com/150'),
+                            image: AssetImage('assets/supplier_image.png'),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -107,7 +129,7 @@ class SupplierProfileScreen extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(color: backgroundDark, width: 4),
                           ),
-                          child: const Icon(Icons.photo_camera, size: 14, color: backgroundDark),
+                          child: const Icon(Icons.photo_camera, size: 14, color: Colors.black),
                         ),
                       ),
                     ],
@@ -157,7 +179,7 @@ class SupplierProfileScreen extends StatelessWidget {
               const _ProfileItem(
                 icon: Icons.call_outlined,
                 label: 'PHONE NUMBER',
-                value: '+1 (555) 902-8812',
+                value: '+92-3001234567',
                 isLast: true,
               ),
             ]),
@@ -172,6 +194,13 @@ class SupplierProfileScreen extends StatelessWidget {
                 value: 'Manage your business details',
                 isLast: false,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen())),
+              ),
+              _ProfileItem(
+                icon: Icons.history,
+                label: 'ACTIVITY HISTORY',
+                value: 'View your past actions',
+                isLast: false,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const HistoryScreen())),
               ),
               _ProfileItem(
                 icon: Icons.lock_outline,
@@ -189,7 +218,7 @@ class SupplierProfileScreen extends StatelessWidget {
               const _ProfileItem(
                 icon: Icons.location_on_outlined,
                 label: 'CITY',
-                value: 'San Francisco, CA',
+                value: 'karachi, CA',
                 isLast: true,
               ),
             ]),
@@ -229,7 +258,6 @@ class SupplierProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-            // Added extra space at bottom to ensure scrollability past the bottom nav
             const SizedBox(height: 100),
           ],
         ),
@@ -243,8 +271,8 @@ class SupplierProfileScreen extends StatelessWidget {
         ),
         child: BottomNavigationBar(
           backgroundColor: backgroundDark,
-          selectedItemColor: const Color(0xFF01FAFD),
-          unselectedItemColor: Colors.white.withValues(alpha: 0.5),
+          selectedItemColor: primaryTeal,
+          unselectedItemColor: Colors.white,
           currentIndex: 2,
           onTap: (index) {
             if (index == 0) {
@@ -255,7 +283,7 @@ class SupplierProfileScreen extends StatelessWidget {
           },
           type: BottomNavigationBarType.fixed,
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: 'Dashboard'),
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
             BottomNavigationBarItem(icon: Icon(Icons.inventory_2), label: 'Materials'),
             BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
           ],
@@ -320,10 +348,10 @@ class _ProfileItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF27E7E1).withValues(alpha: 0.1),
+                color: const Color(0xFF01FAFD).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: const Color(0xFF27E7E1), size: 20),
+              child: Icon(icon, color: const Color(0xFF01FAFD), size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -335,7 +363,8 @@ class _ProfileItem extends StatelessWidget {
                 ],
               ),
             ),
-            // Trailing icons removed as per user request (edit and arrow_forward_ios)
+            if (onTap != null)
+              const Icon(Icons.arrow_forward_ios, color: Colors.white24, size: 14),
           ],
         ),
       ),

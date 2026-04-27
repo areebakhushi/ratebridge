@@ -26,7 +26,7 @@ class SplashScreen extends StatelessWidget {
               'assets/logo_ratebridge.png',
               width: 170,
               height: 103,
-              color: Color(0xFF20EBE8),
+              color: Color(0xFF01FAFD),
             ),
 
             const SizedBox(height: 10), // Mimics negative margin/overlap spacing
@@ -41,7 +41,7 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 10),
 
             // Subtitle
             const Text(
@@ -60,7 +60,7 @@ class SplashScreen extends StatelessWidget {
               height: 40,
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(accentTeal),
-                strokeWidth: 3,
+                strokeWidth: 7,
               ),
             ),
 

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'feedback_screen.dart'; // Import FeedbackScreen
-import 'edit_screen.dart'; // Import EditMaterialScreen
-import 'supplier_profile_screen.dart'; // Import SupplierProfileScreen
+import 'feedback_screen.dart';
+import 'edit_screen.dart';
+import 'supplier_profile_screen.dart';
+import 'dashboard_screen.dart';
+import 'add_material_screen.dart';
 
 class MyMaterialsScreen extends StatefulWidget {
   const MyMaterialsScreen({super.key});
@@ -11,84 +13,174 @@ class MyMaterialsScreen extends StatefulWidget {
 }
 
 class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
-  // Material data list moved to state to allow deletion
-  final List<Map<String, String>> _materials = [
+  final TextEditingController _searchController = TextEditingController();
+
+  final List<Map<String, String>> _allMaterials = [
     {
       "title": "Ordinary Portland Cement (OPC)",
       "loc": "Karachi, PK",
-      "rating": "4.5 (128)",
+      "rating": "4.5",
+      "reviews": "128",
       "price": "Rs 1,250",
       "unit": "bag",
-      "img": 'assets/cement_bags.png',
+      "img": 'assets/cement_bag.png',
+      "category": "Cement",
     },
     {
       "title": "TMT Steel Bars (Grade 500)",
       "loc": "Lahore, PK",
-      "rating": "4.8 (204)",
+      "rating": "4.8",
+      "reviews": "204",
       "price": "Rs 265,000",
       "unit": "ton",
       "img": 'assets/steel_bars.png',
+      "category": "Steel",
     },
     {
       "title": "Red Clay Bricks",
       "loc": "Islamabad, PK",
-      "rating": "4.2 (85)",
+      "rating": "4.2",
+      "reviews": "85",
       "price": "Rs 18",
       "unit": "unit",
       "img": 'assets/bricks.png',
+      "category": "Bricks",
+    },
+    {
+      "title": "River Sand (Fine Quality)",
+      "loc": "Rawalpindi, PK",
+      "rating": "4.6",
+      "reviews": "156",
+      "price": "Rs 12,000",
+      "unit": "truck",
+      "img": 'assets/sand.png',
+      "category": "Sand & Aggregate",
+    },
+    {
+      "title": "Copper Wiring (Premium)",
+      "loc": "Multan, PK",
+      "rating": "4.9",
+      "reviews": "92",
+      "price": "Rs 4,500",
+      "unit": "coil",
+      "img": 'assets/copper.png',
+      "category": "Electrical",
+    },
+    {
+      "title": "I-Beam Structural Steel",
+      "loc": "Faisalabad, PK",
+      "rating": "4.7",
+      "reviews": "110",
+      "price": "Rs 310,000",
+      "unit": "ton",
+      "img": 'assets/steel_bars.png',
+      "category": "Steel",
+    },
+    {
+      "title": "Gravel (Crushed Stone)",
+      "loc": "Peshawar, PK",
+      "rating": "4.4",
+      "reviews": "78",
+      "price": "Rs 8,500",
+      "unit": "ton",
+      "img": 'assets/bricks.png',
+      "category": "Sand & Aggregate",
     },
   ];
+
+  late List<Map<String, String>> _filteredMaterials;
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredMaterials = List.from(_allMaterials);
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_onSearchChanged);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged() {
+    final q = _searchController.text.toLowerCase();
+    setState(() {
+      _filteredMaterials = _allMaterials
+          .where((m) =>
+      m["title"]!.toLowerCase().contains(q) ||
+          m["loc"]!.toLowerCase().contains(q) ||
+          m["category"]!.toLowerCase().contains(q))
+          .toList();
+    });
+  }
 
   void _showDeleteDialog(int index) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF000000),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Colors.white24, width: 1),
+      builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(32),
+        ),
+        title: const Text(
+          "Delete Material",
+          style: TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        content: const Text(
+          "Are you sure you want to delete this material listing? This action cannot be undone.",
+          style: TextStyle(color: Colors.white54, fontSize: 14, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Cancel",
+                style: TextStyle(color: Colors.white30, fontSize: 15)),
           ),
-          title: const Text("Delete Material", style: TextStyle(color: Colors.white)),
-          content: const Text("Are you sure you want to delete this material listing?",
-              style: TextStyle(color: Colors.white70)),
-          actions: [
-            TextButton(
-              child: const Text("Cancel", style: TextStyle(color: Colors.white54)),
-              onPressed: () => Navigator.of(context).pop(),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              child: const Text("Delete", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              onPressed: () {
-                setState(() {
-                  _materials.removeAt(index);
-                });
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Material deleted successfully"), backgroundColor: Colors.redAccent),
-                );
-              },
-            ),
-          ],
-        );
-      },
+            onPressed: () {
+              final titleToRemove = _filteredMaterials[index]["title"];
+              setState(() {
+                _allMaterials
+                    .removeWhere((e) => e["title"] == titleToRemove);
+                _filteredMaterials.removeAt(index);
+              });
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Material deleted successfully"),
+                  backgroundColor: Colors.redAccent,
+                ),
+              );
+            },
+            child: const Text("Delete",
+                style:
+                TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white)),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    const Color backgroundDark = Color(0xFF0D0D0D);
+
     return Scaffold(
-      backgroundColor: const Color(0xFF000000), // Pure black background
+      backgroundColor: backgroundDark,
       body: SafeArea(
         child: Column(
           children: [
-            // 1. TOP HEADER SECTION
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -100,69 +192,66 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  _buildCircleIcon(Icons.add, isTeal: true, onTap: () {
-                    // This could navigate to AddMaterialScreen if needed
-                  }),
-                ],
-              ),
-            ),
-
-            // 2. SEARCH BAR
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      height: 55,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF000000), // Match background
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.white24, width: 1), // Width 1 grey border
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.search, color: Colors.white54),
-                          SizedBox(width: 10),
-                          Text(
-                            "Search by name or city...",
-                            style: TextStyle(color: Colors.white54),
-                          ),
-                        ],
-                      ),
-                    ),
+                  _buildCircleIcon(
+                    Icons.add,
+                    isTeal: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const AddMaterialScreen()),
+                      ).then((_) => setState(() {}));
+                    },
                   ),
-                  const SizedBox(width: 15),
-                  const Icon(Icons.tune, color: Colors.white70),
                 ],
               ),
             ),
 
-            // 3. MATERIALS LIST
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                height: 55,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: Colors.white24, width: 1),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  style:
+                  const TextStyle(color: Colors.white, fontSize: 15),
+                  decoration: const InputDecoration(
+                    hintText: "Search materials...",
+                    hintStyle: TextStyle(
+                        color: Colors.white30, fontSize: 14),
+                    prefixIcon: Icon(Icons.search_rounded,
+                        color: Colors.white30, size: 20),
+                    border: InputBorder.none,
+                    contentPadding:
+                    EdgeInsets.symmetric(vertical: 15),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
             Expanded(
-              child: _materials.isEmpty
+              child: _filteredMaterials.isEmpty
                   ? const Center(child: Text("No materials found", style: TextStyle(color: Colors.white54)))
                   : ListView.builder(
-                      padding: const EdgeInsets.all(20),
-                      itemCount: _materials.length,
-                      itemBuilder: (context, index) {
-                        final material = _materials[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 15),
-                          child: _buildMaterialCard(
-                            context,
-                            index,
-                            material["title"]!,
-                            material["loc"]!,
-                            material["rating"]!,
-                            material["price"]!,
-                            material["unit"]!,
-                            material["img"]!,
-                          ),
-                        );
-                      },
-                    ),
+                physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics()),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                itemCount: _filteredMaterials.length,
+                itemBuilder: (context, index) {
+                  final m = _filteredMaterials[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: _buildMaterialCard(context, index, m),
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -171,44 +260,53 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
     );
   }
 
-  // Helper Widget for the Material Cards
-  Widget _buildMaterialCard(BuildContext context, int index, String title, String loc, String rating, String price, String unit, String img) {
+  Widget _buildMaterialCard(
+      BuildContext context, int index, Map<String, String> m) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFF000000), // Match background
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: Colors.white24, width: 1), // Width 1 grey border
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Colors.white24, width: 1),
       ),
       child: Column(
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Material Image
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.asset(img, width: 90, height: 90, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => Container(width: 90, height: 90, color: Colors.grey[900], child: const Icon(Icons.image_not_supported, color: Colors.white24))),
+                child: Image.asset(
+                  m["img"]!,
+                  width: 90,
+                  height: 90,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 90,
+                    height: 90,
+                    color: Colors.grey[900],
+                    child: const Icon(Icons.image_not_supported, color: Colors.white24),
+                  ),
+                ),
               ),
               const SizedBox(width: 15),
-              // Text Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(m["title"]!, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 5),
                     Row(
                       children: [
                         const Icon(Icons.location_on, color: Colors.white54, size: 14),
-                        Text(" $loc", style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                        Text(" ${m["loc"]}", style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       ],
                     ),
                     const SizedBox(height: 5),
                     Row(
                       children: [
                         const Icon(Icons.star, color: Colors.orange, size: 14),
-                        Text(" $rating", style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                        Text(" ${m["rating"]} (${m["reviews"]})", style: const TextStyle(color: Colors.white54, fontSize: 13)),
                       ],
                     ),
                   ],
@@ -220,30 +318,35 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Price
               RichText(
                 text: TextSpan(
                   children: [
-                    TextSpan(text: price, style: const TextStyle(color: Color(0xFF20EBE8), fontSize: 18, fontWeight: FontWeight.bold)),
-                    TextSpan(text: " / $unit", style: const TextStyle(color: Colors.white54, fontSize: 14)),
+                    TextSpan(text: m["price"]!, style: const TextStyle(color: Color(0xFF01FAFD), fontSize: 18, fontWeight: FontWeight.bold)),
+                    TextSpan(text: " / ${m["unit"]}", style: const TextStyle(color: Colors.white54, fontSize: 14)),
                   ],
                 ),
               ),
-              // Action Buttons
               Row(
                 children: [
                   _buildActionIcon(Icons.chat_bubble_outline, onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const FeedbackScreen()),
-                    );
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const FeedbackScreen()));
                   }),
                   const SizedBox(width: 10),
                   _buildActionIcon(Icons.edit_outlined, onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const EditMaterialScreen()),
-                    );
+                      MaterialPageRoute(
+                        builder: (_) => EditMaterialScreen(
+                          materialName: m["title"]!,
+                          category: m["category"]!,
+                          city: m["loc"]!.split(",").first,
+                          unitPrice: m["price"]!
+                              .replaceAll("Rs ", "")
+                              .replaceAll(",", ""),
+                          unit: m["unit"]!,
+                        ),
+                      ),
+                    ).then((_) => setState(() {}));
                   }),
                   const SizedBox(width: 10),
                   _buildActionIcon(Icons.delete_outline, onTap: () => _showDeleteDialog(index)),
@@ -262,11 +365,11 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF000000), // Match background
+          color: Colors.black,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white24, width: 1), // Width 1 grey border
+          border: Border.all(color: Colors.white24, width: 1),
         ),
-        child: Icon(icon, color: Colors.white70, size: 20),
+        child: Icon(icon, color: Colors.white70, size: 18),
       ),
     );
   }
@@ -277,11 +380,11 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isTeal ? const Color(0xFF20EBE8).withOpacity(0.1) : const Color(0xFF000000),
+          color: isTeal ? const Color(0xFF01FAFD).withValues(alpha: 0.1) : Colors.black,
           shape: BoxShape.circle,
           border: isTeal ? null : Border.all(color: Colors.white24, width: 1),
         ),
-        child: Icon(icon, color: isTeal ? const Color(0xFF20EBE8) : Colors.white, size: 24),
+        child: Icon(icon, color: isTeal ? const Color(0xFF01FAFD) : Colors.white, size: 22),
       ),
     );
   }
@@ -289,24 +392,19 @@ class _MyMaterialsScreenState extends State<MyMaterialsScreen> {
   Widget _buildBottomNav(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(0.1), width: 1),
-        ),
+        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1)),
       ),
       child: BottomNavigationBar(
         backgroundColor: Colors.black,
-        selectedItemColor: const Color(0xFF01FAFD), // Selected tab color to White
+        selectedItemColor: const Color(0xFF01FAFD),
         unselectedItemColor: Colors.white,
-        currentIndex: 1, // "Materials" is active
+        currentIndex: 1,
         showUnselectedLabels: true,
         onTap: (index) {
           if (index == 0) {
-            Navigator.pop(context); // Go back to Supplier Dashboard
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const DashboardScreen()));
           } else if (index == 2) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const SupplierProfileScreen()),
-            );
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const SupplierProfileScreen()));
           }
         },
         type: BottomNavigationBarType.fixed,

@@ -21,3 +21,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo_ratebridge.png
+    - assets/bricks.png
+    - assets/cement_bag.png
+    - assets/steel_bars.png
+    - assets/sand.png
+    - assets/copper.png
+    - assets/rmc.png
+    - assets/project_manager.png
+    - assets/supervisor.png
+    - assets/site_materail_handler.png
+    - assets/supplier_image.png

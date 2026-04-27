@@ -56,61 +56,73 @@ class _MainSplashScreenState extends State<MainSplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Defining the theme colors from your XML
+    const Color backgroundDark = Color(0xFF000000); // Matches @color/background_dark
+    const Color accentTeal = Color(0xFF27E7E1);    // Matches @color/accent_teal
+    const Color subtitleColor = Color(0xFFA0B0B0);
+    const Color loadingTextColor = Color(0xFF809090);
+
     return Scaffold(
-      body: Center(
+      backgroundColor: backgroundDark,
+      body: SizedBox(
+        width: double.infinity,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Spacer to mimic the android:layout_marginTop="180dp"
+            const SizedBox(height: 60),
+
             // Logo Image
             Image.asset(
               'assets/logo_ratebridge.png',
               width: 250,
-              height: 140, // Reduced height to pull text closer
-              fit: BoxFit.contain,
+              height: 170,
+              color: Color(0xFF20EBE8),
             ),
-            
-            // Using Transform to pull text up and close the gap with logo
-            Transform.translate(
-              offset: const Offset(0, -20),
-              child: Column(
-                children: [
-                  const Text(
-                    "RateBridge",
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  
-                  const Text(
-                    "Supplier Portal",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF8A9997),
-                    ),
-                  ),
 
-                  const SizedBox(height: 8), 
 
-                  const Text(
-                    "Checking authentication...",
-                    style: TextStyle(color: Color(0xFF4F6161), fontSize: 13),
-                  ),
 
-                  const SizedBox(height: 25), 
+            // Title
+            const Text(
+              'RateBridge',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
 
-                  // Bold ProgressBar
-                  const SizedBox(
-                    width: 50,
-                    height: 50,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 10,
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF01FAFD)),
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 7),
+
+            // Subtitle
+            const Text(
+              'Supplier Portal',
+              style: TextStyle(
+                color: subtitleColor,
+                fontSize: 18,
+              ),
+            ),
+
+            const SizedBox(height: 40),
+
+            // Indeterminate Progress Bar
+            const SizedBox(
+              width: 30, // Adjusted for standard Flutter circular sizing
+              height: 40,
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(accentTeal),
+                strokeWidth: 7,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            // Authentication text
+            const Text(
+              'Checking authentication...',
+              style: TextStyle(
+                color: loadingTextColor,
+                fontSize: 14,
               ),
             ),
           ],

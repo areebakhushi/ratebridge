@@ -36,21 +36,21 @@ class FeedbackScreen extends StatelessWidget {
             date: 'JUNE 10, 2024',
             rating: 5,
             comment: 'Excellent quality cement. Mixed well and set quickly with a smooth finish. Very satisfied. Delivery was on time.',
-            avatarUrl: 'https://via.placeholder.com/150', // Replace with your asset/network image
+            imagePath: 'assets/project_manager.png', // Using local asset
           ),
           FeedbackCard(
             name: 'Site Supervisor',
             date: 'JUNE 9, 2024',
             rating: 4,
             comment: 'Some setting time was longer than expected, but minor tears in packaging caused slight spillage. Good product otherwise.',
-            avatarUrl: 'https://via.placeholder.com/150',
+            imagePath: 'assets/supervisor.png', // Using local asset
           ),
           FeedbackCard(
             name: 'Site Materials Handler',
             date: 'JUNE 8, 2024',
             rating: 3,
             comment: 'Product is consistent but the logistical handling at the depot needs improvement.',
-            avatarUrl: 'https://via.placeholder.com/150',
+            imagePath: 'assets/site_materail_handler.png', // Using local asset
           ),
         ],
       ),
@@ -63,7 +63,7 @@ class FeedbackCard extends StatelessWidget {
   final String date;
   final int rating;
   final String comment;
-  final String avatarUrl;
+  final String imagePath;
 
   const FeedbackCard({
     super.key,
@@ -71,7 +71,7 @@ class FeedbackCard extends StatelessWidget {
     required this.date,
     required this.rating,
     required this.comment,
-    required this.avatarUrl,
+    required this.imagePath,
   });
 
   @override
@@ -93,7 +93,7 @@ class FeedbackCard extends StatelessWidget {
               CircleAvatar(
                 radius: 28,
                 backgroundColor: const Color(0xFF27272A),
-                backgroundImage: NetworkImage(avatarUrl),
+                backgroundImage: AssetImage(imagePath), // Switched to AssetImage
               ),
               const SizedBox(width: 16),
               Column(
